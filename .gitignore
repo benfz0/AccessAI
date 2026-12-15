@@ -1,0 +1,31 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Local environment secrets (never commit credentials)
+.env
+.env.local
+
+# Local SQLite databases & ADK local runtime state
+data/*.db
+data/*.db-shm
+data/*.db-wal
+.adk/
+*.db
+*.sqlite3
+
+# Local observability logs (never commit runtime logs)
+logs/
+*.log
+*.jsonl
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/

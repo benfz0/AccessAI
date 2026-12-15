@@ -1,0 +1,15 @@
+# Model-dependent Gemini evaluation configuration for AccessAI.
+# STATUS: UNVERIFIED while ACCESSAI_ENABLE_GEMINI=false (Step 1 local/offline rule).
+#
+# Intended for future execution ONLY when the user opts in to live Gemini
+# credentials and runs ADK / agents-cli evaluation explicitly.
+criteria:
+  tool_trajectory_avg_score: 1.0
+  response_match_score: 0.7
+
+# Planned Gemini-dependent quality dimensions (unverified offline):
+# - Tool selection accuracy across all 6 AccessAI function tools
+# - Tool argument fidelity (total vs continuous walk, mandatory vs preference, consent)
+# - Explanation quality (clear 3-way separation, trade-offs, no fabricated safety guarantee)
+# - Adaptation & replanning coherence (elevator outage, fatigue, snow, return failure, no-option fallback)
+# - End-to-end model + tool latency (p50/p95 under live Gemini inference)

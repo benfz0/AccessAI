@@ -1,0 +1,12 @@
+[project]
+name = "accessai"
+version = "0.1.0"
+description = "AccessAI: local-first Google ADK v2 agent helping people with mobility limitations find accessible destinations and journeys."
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "google-adk>=2.0.0,<3.0.0",
+]
+
+[tool.uv]
+package = false

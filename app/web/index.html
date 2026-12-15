@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AccessAI — Find a journey that works for you</title>
+  <meta name="description" content="AccessAI offline local accessibility journey planner using deterministic Python evaluation and fictional downtown-Toronto-inspired fixtures.">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <div class="brand-row">
+          <svg class="brand-mark" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="#0B5D69"></rect>
+            <path d="M10 24 L16 12 L22 24 M12.5 19.5 H19.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <circle cx="25.5" cy="13.5" r="2.5" fill="#FDE68A"></circle>
+          </svg>
+          <div>
+            <h1 class="site-title">AccessAI</h1>
+            <p class="site-tagline">Find a journey that works for you.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="mode-badge" role="note" aria-label="Operating mode">
+          <span class="badge-icon" aria-hidden="true">&#9432;</span>
+          <span id="mode-label-text">Offline demonstration — simulated journey data</span>
+        </div>
+
+        <div class="text-size-group" role="group" aria-label="Text size controls">
+          <span class="text-size-label" id="text-size-heading">Text size:</span>
+          <button type="button" class="btn-chip" id="font-size-100" data-scale="100" aria-pressed="true" aria-label="Default text size 100 percent">A</button>
+          <button type="button" class="btn-chip" id="font-size-115" data-scale="115" aria-pressed="false" aria-label="Larger text size 115 percent">A+</button>
+          <button type="button" class="btn-chip" id="font-size-130" data-scale="130" aria-pressed="false" aria-label="Largest text size 130 percent">A++</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="presets-bar" aria-labelledby="presets-heading">
+    <div class="container">
+      <div class="presets-header">
+        <h2 id="presets-heading" class="section-kicker">Example mobility requests (one-click offline presets)</h2>
+        <p class="presets-note">Select a preset or edit any functional requirement below — results recompute locally using the real AccessAI Python tools.</p>
+      </div>
+      <nav aria-label="Example accessibility requests" class="preset-list" id="preset-buttons">
+        <!-- Populated from /api/bootstrap -->
+      </nav>
+    </div>
+  </section>
+
+  <main id="main-content" class="container layout-grid" tabindex="-1">
+    <!-- LEFT COLUMN: Profile, Requirements, Disruption Simulator, Preferences -->
+    <aside class="control-column" aria-label="Mobility profile and disruption controls">
+      <section class="panel" aria-labelledby="profile-heading">
+        <h2 id="profile-heading" class="panel-title">1. Your mobility needs &amp; journey search</h2>
+        <p class="panel-subtitle">Describe functional needs only — AccessAI never infers abilities from a diagnosis or age, and never silently relaxes a mandatory requirement.</p>
+
+        <div id="form-error" class="alert-error" role="alert" hidden></div>
+
+        <form id="journey-form" novalidate>
+          <!-- Future Gemini natural-language box (clearly labelled offline) -->
+          <div class="field-group nl-box">
+            <label for="nl-input" class="field-label">Natural-language request (prepared for future Gemini mode)</label>
+            <textarea id="nl-input" name="nl_input" rows="2" class="text-input" placeholder="Example: I can walk 1 km in total but only 200 m before I need a seat."></textarea>
+            <p class="field-hint" id="nl-hint">Offline mode keeps Gemini disabled (<code>ACCESSAI_ENABLE_GEMINI=false</code>). Edit the structured fields below or pick a preset to run deterministic Python calculations.</p>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="origin-select" class="field-label">Starting point (fictional)</label>
+              <select id="origin-select" name="origin" class="select-input">
+                <option value="origin_union_commons">Union Commons Hub (Fictional)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="category-select" class="field-label">Destination category</label>
+              <select id="category-select" name="category" class="select-input">
+                <option value="pharmacy">Pharmacy</option>
+                <option value="grocery">Grocery</option>
+                <option value="restaurant">Restaurant</option>
+                <option value="clinic">Clinic</option>
+                <option value="public_building">Public building</option>
+                <option value="transit_station">Transit station</option>
+                <option value="all">All categories</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-row-3">
+            <div class="field-group">
+              <label for="radius-input" class="field-label">Radius (m)</label>
+              <input id="radius-input" name="radius_m" type="number" min="100" max="10000" step="100" value="2000" class="text-input">
+            </div>
+            <div class="field-group">
+              <label for="total-walk-input" class="field-label">Total walk max (m)</label>
+              <input id="total-walk-input" name="max_total_walk_m" type="number" min="50" max="5000" step="50" placeholder="No cap" class="text-input">
+            </div>
+            <div class="field-group">
+              <label for="continuous-walk-input" class="field-label">Continuous walk max (m)</label>
+              <input id="continuous-walk-input" name="max_continuous_walk_m" type="number" min="50" max="2000" step="25" value="300" class="text-input">
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <label for="doorway-input" class="field-label">Min doorway width (cm)</label>
+              <input id="doorway-input" name="min_doorway_width_cm" type="number" min="60" max="150" step="2" placeholder="Any" class="text-input">
+            </div>
+            <div class="field-group">
+              <label for="slope-input" class="field-label">Max slope (%)</label>
+              <input id="slope-input" name="max_slope_percent" type="number" min="1" max="15" step="0.5" placeholder="Any" class="text-input">
+            </div>
+          </div>
+
+          <fieldset class="check-fieldset">
+            <legend class="fieldset-legend">Mandatory constraints (never silently relaxed)</legend>
+            <div class="check-grid">
+              <label class="check-item" for="req-step-free">
+                <input type="checkbox" id="req-step-free" name="step_free_required" checked>
+                <span>Step-free access (no stairs)</span>
+              </label>
+              <label class="check-item" for="req-wheelchair">
+                <input type="checkbox" id="req-wheelchair" name="wheelchair_required">
+                <span>Wheelchair access</span>
+              </label>
+              <label class="check-item" for="req-elevator">
+                <input type="checkbox" id="req-elevator" name="elevator_required">
+                <span>Building elevator required</span>
+              </label>
+              <label class="check-item" for="req-washroom">
+                <input type="checkbox" id="req-washroom" name="accessible_washroom_required">
+                <span>Accessible washroom</span>
+              </label>
+              <label class="check-item" for="req-transit">
+                <input type="checkbox" id="req-transit" name="accessible_transit_required">
+                <span>Accessible transit only</span>
+              </label>
+              <label class="check-item" for="req-weather">
+                <input type="checkbox" id="req-weather" name="avoid_severe_weather_barriers">
+                <span>Avoid severe weather barriers</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="check-fieldset">
+            <legend class="fieldset-legend">Preferences (used to rank compatible routes)</legend>
+            <div class="check-grid">
+              <label class="check-item" for="pref-indoor">
+                <input type="checkbox" id="pref-indoor" name="prefer_indoor">
+                <span>Prefer indoor routes</span>
+              </label>
+              <label class="check-item" for="pref-shelter">
+                <input type="checkbox" id="pref-shelter" name="prefer_weather_shelter">
+                <span>Prefer weather shelter</span>
+              </label>
+              <label class="check-item" for="pref-seating">
+                <input type="checkbox" id="pref-seating" name="prefer_extra_seating" checked>
+                <span>Prefer extra seating</span>
+              </label>
+              <label class="check-item" for="pref-no-elev">
+                <input type="checkbox" id="pref-no-elev" name="prefer_avoid_single_elevator_dependency">
+                <span>Avoid single-elevator bottlenecks</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="check-fieldset">
+            <legend class="fieldset-legend">Optional return journey check</legend>
+            <label class="check-item" for="eval-return">
+              <input type="checkbox" id="eval-return" name="evaluate_return">
+              <span>Evaluate return trip separately (direction, hours, elevator schedules)</span>
+            </label>
+            <div class="field-row-2 return-fields" id="return-time-fields">
+              <div class="field-group">
+                <label for="departure-input" class="field-label">Departure (ISO local)</label>
+                <input id="departure-input" name="departure_iso" type="text" value="2026-12-15T10:30:00-05:00" class="text-input">
+              </div>
+              <div class="field-group">
+                <label for="return-departure-input" class="field-label">Return departure</label>
+                <input id="return-departure-input" name="return_departure_iso" type="text" placeholder="2026-12-15T11:30:00-05:00" class="text-input">
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="action-bar">
+            <button type="submit" id="plan-submit-btn" class="btn-primary">Update journey results</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Simulate Disruption / Condition Change -->
+      <section class="panel" aria-labelledby="disrupt-heading">
+        <div class="panel-header-row">
+          <h2 id="disrupt-heading" class="panel-title">2. Simulate a disruption</h2>
+          <button type="button" id="reset-demo-btn" class="btn-secondary">Reset demo</button>
+        </div>
+        <p class="panel-subtitle">Toggle simulated live conditions or reduced endurance. Operational SQLite updates immediately and compares old vs. new recommendations side by side.</p>
+
+        <div id="disruption-controls" class="disruption-list" role="group" aria-label="Simulated disruption toggles">
+          <!-- Populated dynamically for elevator outage, closed entrance, sidewalk construction, unavailable bench, weather snow -->
+        </div>
+
+        <div class="endurance-sim">
+          <button type="button" id="sim-reduced-endurance-btn" class="btn-toggle" aria-pressed="false">
+            <span class="toggle-indicator" aria-hidden="true">&#9675;</span>
+            <span class="toggle-copy">
+              <strong>Reduced endurance (150 m continuous limit)</strong>
+              <small>Lowers continuous walking limit to 150 m while keeping all other requirements intact.</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Local Consent-Gated Preference Storage -->
+      <section class="panel" aria-labelledby="prefs-heading">
+        <h2 id="prefs-heading" class="panel-title">3. Saved local preferences</h2>
+        <p class="panel-subtitle">Functional preferences are stored locally in SQLite separate from operational disruptions, only with your explicit permission.</p>
+        <label class="check-item consent-check" for="prefs-consent">
+          <input type="checkbox" id="prefs-consent">
+          <span>I give permission to save my functional mobility preferences locally on this device.</span>
+        </label>
+        <div class="pref-actions">
+          <button type="button" id="prefs-save-btn" class="btn-secondary">Save current</button>
+          <button type="button" id="prefs-load-btn" class="btn-secondary">Load saved</button>
+          <button type="button" id="prefs-delete-btn" class="btn-secondary">Delete saved</button>
+        </div>
+        <p id="prefs-feedback" class="field-hint" role="status" aria-live="polite"></p>
+      </section>
+    </aside>
+
+    <!-- RIGHT COLUMN: Side-by-side Replan Diff, Schematic Map + Textual Itinerary, Recommendations, Developer Panel -->
+    <div class="results-column">
+      <!-- Before vs After Replan Comparison (shown when a disruption or endurance change triggers replanning) -->
+      <section id="replan-panel" class="panel replan-panel" aria-labelledby="replan-heading" hidden>
+        <div class="panel-header-row">
+          <h2 id="replan-heading" class="panel-title">Replanning comparison — Before vs. After</h2>
+          <button type="button" id="dismiss-replan-btn" class="btn-chip">Clear comparison</button>
+        </div>
+        <div id="replan-comparison-body" class="replan-grid"></div>
+      </section>
+
+      <!-- Summary Counters -->
+      <section class="summary-strip" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="sr-only">Evaluation summary counts</h2>
+        <div class="metric-card metric-compat">
+          <span class="metric-label">&#10003; Compatible</span>
+          <strong class="metric-value" id="count-compatible">0</strong>
+        </div>
+        <div class="metric-card metric-unknown">
+          <span class="metric-label">? Unknown (verify)</span>
+          <strong class="metric-value" id="count-unknown">0</strong>
+        </div>
+        <div class="metric-card metric-incompat">
+          <span class="metric-label">&#10005; Incompatible</span>
+          <strong class="metric-value" id="count-incompatible">0</strong>
+        </div>
+        <div class="metric-card metric-disr">
+          <span class="metric-label">&#9888; Active disruptions</span>
+          <strong class="metric-value" id="count-disruptions">0</strong>
+        </div>
+      </section>
+
+      <!-- Local SVG Schematic Map + Equivalent Textual Itinerary -->
+      <section class="panel" aria-labelledby="map-heading">
+        <div class="panel-header-row">
+          <div>
+            <h2 id="map-heading" class="panel-title">Journey visualization &amp; textual itinerary</h2>
+            <p class="panel-subtitle" id="map-simulated-label">Simulated schematic map — fictional downtown Toronto layout (offline local SVG, not for real-world navigation).</p>
+          </div>
+          <div class="view-tabs" role="tablist" aria-label="Journey view mode">
+            <button type="button" role="tab" id="tab-both" class="btn-chip" aria-selected="true" aria-controls="schematic-container itinerary-container">Map + Text</button>
+            <button type="button" role="tab" id="tab-text-only" class="btn-chip" aria-selected="false" aria-controls="itinerary-container">Text itinerary only</button>
+          </div>
+        </div>
+
+        <div id="schematic-container" class="schematic-wrapper">
+          <svg id="schematic-svg" class="schematic-svg" viewBox="0 0 760 430" role="img" aria-labelledby="svg-title svg-desc">
+            <title id="svg-title">Simulated downtown Toronto schematic accessibility map</title>
+            <desc id="svg-desc">Shows fictional starting point, nearby destinations, recommended and alternative routes, usable or unavailable benches, elevators, stairs, active disruptions, and accessible entrances. Full equivalent text directions appear directly below.</desc>
+          </svg>
+          <ul class="map-legend" aria-label="Map symbol legend">
+            <li><span class="legend-swatch sw-origin" aria-hidden="true">&#9670;</span> Origin</li>
+            <li><span class="legend-swatch sw-rec" aria-hidden="true">&#9473;</span> Recommended path</li>
+            <li><span class="legend-swatch sw-alt" aria-hidden="true">&#9477;</span> Alternative compatible</li>
+            <li><span class="legend-swatch sw-incompat" aria-hidden="true">&#183;&#183;</span> Incompatible / Unknown</li>
+            <li><span class="legend-swatch sw-bench" aria-hidden="true">&#9632;</span> Bench</li>
+            <li><span class="legend-swatch sw-elev" aria-hidden="true">E</span> Elevator</li>
+            <li><span class="legend-swatch sw-stairs" aria-hidden="true">S</span> Stairs</li>
+            <li><span class="legend-swatch sw-disr" aria-hidden="true">&#9888;</span> Disruption</li>
+          </ul>
+        </div>
+
+        <section id="itinerary-container" class="itinerary-box" aria-labelledby="itinerary-heading">
+          <h3 id="itinerary-heading" class="sub-heading">Equivalent step-by-step textual itinerary</h3>
+          <div id="itinerary-content"></div>
+        </section>
+      </section>
+
+      <!-- Recommendations: COMPATIBLE, UNKNOWN (separate), Why Closer Ruled Out -->
+      <section class="panel" aria-labelledby="recs-heading">
+        <h2 id="recs-heading" class="panel-title">Journey recommendations</h2>
+        <p class="panel-subtitle">Compatible routes are ranked transparently without opaque model scores. Unknown and incompatible options are never presented as compatible or guaranteed safe.</p>
+
+        <div id="fallback-box" class="fallback-alert" hidden></div>
+
+        <h3 class="sub-heading" id="compatible-heading">&#10003; Compatible routes</h3>
+        <div id="compatible-list" class="card-stack"></div>
+
+        <h3 class="sub-heading" id="unknown-heading">? Unknown options — verify before travelling</h3>
+        <div id="unknown-list" class="card-stack"></div>
+
+        <details id="closer-ruled-out-details" class="disclosure-box">
+          <summary class="disclosure-summary">Why was a closer option ruled out? (<span id="closer-ruled-out-count">0</span>)</summary>
+          <div id="closer-ruled-out-list" class="disclosure-body"></div>
+        </details>
+
+        <details id="all-incompatible-details" class="disclosure-box">
+          <summary class="disclosure-summary">View all incompatible routes (<span id="incompatible-disclosure-count">0</span>)</summary>
+          <div id="incompatible-list" class="disclosure-body"></div>
+        </details>
+      </section>
+
+      <!-- Collapsible Developer & Simulated Impact Panel -->
+      <section class="panel" aria-labelledby="dev-section-heading">
+        <h2 id="dev-section-heading" class="sr-only">Developer observability and simulated impact</h2>
+        <details id="dev-panel-details" class="disclosure-box dev-disclosure">
+          <summary id="dev-heading" class="disclosure-summary">Developer observability &amp; simulated impact — local traces, metrics &amp; baseline comparison</summary>
+          <div class="disclosure-body">
+            <div id="dev-impact-notice" class="fallback-alert" role="note">
+              <strong>Simulated offline fixture outcomes only — NOT real-world impact.</strong>
+              AccessAI makes no claims of injuries prevented, trips completed, or time saved. Logs stay local (excluded from Git) and redact exact locations, medical conditions, raw conversations, secrets, and private reasoning.
+            </div>
+
+            <h3 class="sub-heading">Simulated strategy comparison (AccessAI vs. Nearest-First Baseline)</h3>
+            <div class="table-scroll">
+              <table class="dev-table" aria-label="Simulated strategy comparison with counts and denominators">
+                <thead>
+                  <tr>
+                    <th scope="col">Simulated metric</th>
+                    <th scope="col">Count / Denominator</th>
+                    <th scope="col">Rate / Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="dev-impact-body"></tbody>
+              </table>
+            </div>
+            <div id="dev-barriers-summary" class="dev-block"></div>
+
+            <h3 class="sub-heading">Request telemetry, providers &amp; model metrics</h3>
+            <div class="field-group dev-trace-picker">
+              <label for="dev-trace-select" class="field-label">Inspect recorded local request trace</label>
+              <select id="dev-trace-select" class="select-input">
+                <option value="">Latest request</option>
+              </select>
+            </div>
+            <div id="dev-constraints-summary" class="dev-block"></div>
+            <div id="dev-provider-status" class="stats-grid"></div>
+            <div id="dev-model-metrics" class="dev-block"></div>
+
+            <h3 class="sub-heading">Single-request trace walkthrough (observable facts only)</h3>
+            <div id="dev-stage-walkthrough" class="trace-stages"></div>
+
+            <div class="table-scroll">
+              <table class="dev-table" aria-label="Actual tool calls executed">
+                <thead>
+                  <tr>
+                    <th scope="col">Tool</th>
+                    <th scope="col">Elapsed (ms)</th>
+                    <th scope="col">Result summary</th>
+                    <th scope="col">Sanitized arguments</th>
+                  </tr>
+                </thead>
+                <tbody id="dev-trace-body"></tbody>
+              </table>
+            </div>
+
+            <details class="nested-disclosure">
+              <summary class="disclosure-summary">Sanitized decision &amp; observability JSON</summary>
+              <pre id="dev-raw-json" class="code-block"></pre>
+            </details>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>AccessAI</strong> — Offline demonstration using fictional downtown-Toronto-inspired data. Accessibility verdicts are deterministic calculations over simulated fixtures and never guarantee real-world safety.</p>
+      <p>Local ADK Web debugging runs separately when enabled by the user (<code>adk web</code>).</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

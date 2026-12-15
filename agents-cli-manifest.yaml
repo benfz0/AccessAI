@@ -1,0 +1,7 @@
+name: accessai
+agent_directory: app
+language: python
+base_template: adk_python
+framework: google-adk
+create_params:
+  root_agent_name: access_ai_agent

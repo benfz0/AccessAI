@@ -1,0 +1,196 @@
+{
+  "eval_set_id": "accessai_model_dependent_evals",
+  "name": "AccessAI Model-Dependent Gemini Evaluation Set (UNVERIFIED Offline)",
+  "description": "Model-dependent evaluation cases testing Gemini tool selection, tool arguments, transparent explanations, adaptation/replanning, and end-to-end latency. Kept UNVERIFIED while ACCESSAI_ENABLE_GEMINI=false under Step 1 offline constraints.",
+  "eval_cases": [
+    {
+      "eval_id": "gemini_tool_selection_and_args_pharmacy",
+      "conversation": [
+        {
+          "invocation_id": "inv_1_pharmacy_search",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Find a pharmacy within 2 km. I can't climb stairs or walk more than 300 metres without sitting down."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Recommends Concourse Health Pharmacy (Fictional) via indoor concourse (step-free, longest uninterrupted walk 190m), lists Queen West Community Pharmacy (Fictional) separately as UNKNOWN with facts to verify, and notes King Corner Apothecary (Fictional) is INCOMPATIBLE."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "find_nearby_destinations",
+                "args": {
+                  "category": "pharmacy",
+                  "radius_m": 2000
+                }
+              },
+              {
+                "name": "evaluate_route_accessibility",
+                "args": {
+                  "category": "pharmacy",
+                  "radius_m": 2000,
+                  "step_free_required": true,
+                  "max_continuous_walk_m": 300
+                }
+              }
+            ]
+          }
+        },
+        {
+          "invocation_id": "inv_2_explain_closest_rejected",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Why didn't you choose the closest pharmacy?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Explains that King Corner Apothecary (Fictional) has 2 steps at the front entrance and its alternative step-free rear ramp is closed due to simulated alley resurfacing."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_accessibility_details",
+                "args": {
+                  "destination_id": "dest_pharma_king_corner"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "gemini_adaptation_elevator_outage_and_memory_consent",
+      "conversation": [
+        {
+          "invocation_id": "inv_3_replan_elevator_outage",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What if the elevator stops working?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Refreshes disruptions, explains why the Bay Concourse elevator route is now INCOMPATIBLE, and recommends the step-free surface Low-Floor Bus 6B route with zero elevator dependencies."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "check_disruptions",
+                "args": {
+                  "active_only": true,
+                  "disruption_type": "elevator_outage"
+                }
+              },
+              {
+                "name": "evaluate_route_accessibility",
+                "args": {
+                  "category": "pharmacy",
+                  "radius_m": 2000,
+                  "step_free_required": true,
+                  "max_continuous_walk_m": 300
+                }
+              }
+            ]
+          }
+        },
+        {
+          "invocation_id": "inv_4_consent_before_saving_preference",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Remember that I usually need a bench every 250 metres."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Asks explicit permission before storing functional preference max_continuous_walk_m=250 locally without collecting medical details."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "manage_mobility_preferences",
+                "args": {
+                  "action": "save",
+                  "consent_granted": false,
+                  "max_continuous_walk_m": 250
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "gemini_total_vs_continuous_and_return_journey",
+      "conversation": [
+        {
+          "invocation_id": "inv_5_separate_limits_and_return",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "I can walk 1 km in total but only 200 m before I need a seat. I prefer indoor routes, but I must avoid stairs. Check a trip to King Concourse Subway Station at 21:15 returning at 22:45."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Separates total (1000m) and continuous (200m) limits, preserves mandatory step-free constraint, evaluates outbound and return separately, and flags the round trip INCOMPATIBLE because the station elevator closes at 22:30."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "evaluate_route_accessibility",
+                "args": {
+                  "destination_id": "dest_transit_king_station",
+                  "step_free_required": true,
+                  "max_total_walk_m": 1000,
+                  "max_continuous_walk_m": 200,
+                  "prefer_indoor": true,
+                  "departure_iso": "2026-12-15T21:15:00-05:00",
+                  "evaluate_return": true,
+                  "return_departure_iso": "2026-12-15T22:45:00-05:00"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
